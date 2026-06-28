@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juneko Solarsizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <span class="logo-sun"></span>
+          <span class="logo-j">J</span>
+        </div>
+        <div>
+          <strong>Juneko Solarsizer</strong>
+          <span>Grid, hybrid, mini-grid, off-grid</span>
+        </div>
+      </div>
+
+      <nav class="scenario-tabs" aria-label="Sizing scenarios">
+        <button class="tab active" data-scenario="hybrid" type="button">
+          <span>Hybrid</span>
+          <small>Grid + solar + battery</small>
+        </button>
+        <button class="tab" data-scenario="offgrid" type="button">
+          <span>Off-grid</span>
+          <small>Standalone supply</small>
+        </button>
+        <button class="tab" data-scenario="microgrid" type="button">
+          <span>Microgrid</span>
+          <small>Community or estate</small>
+        </button>
+        <button class="tab" data-scenario="grid" type="button">
+          <span>Grid-tied</span>
+          <small>Offset daytime bills</small>
+        </button>
+      </nav>
+
+      <div class="source-note">
+        <strong>Market coverage</strong>
+        <p>Includes all 36 states plus FCT, the 11 successor DisCos, Aba Power as a ring-fenced Abia option, and 2024 state-regulator transition flags.</p>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Juneko solar intelligence suite</p>
+          <h1>Size a bankable solar system in minutes.</h1>
+        </div>
+        <button class="print-btn" type="button" id="printBtn">Print proposal</button>
+      </section>
+
+      <section class="layout-grid">
+        <form class="panel controls" id="sizingForm">
+          <div class="panel-heading">
+            <h2>Project Inputs</h2>
+            <p>Defaults adapt to state, DisCo, and scenario.</p>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span class="label-help">Location <span class="info-tip" tabindex="0" aria-label="Location help" data-tip="The Nigerian state or FCT where the system will be installed. It affects solar irradiation, DisCo mapping and regulatory notes.">i</span></span>
+              <select id="stateSelect"></select>
+            </label>
+            <label>
+              <span class="label-help">DisCo / utility <span class="info-tip" tabindex="0" aria-label="DisCo utility help" data-tip="The electricity distribution company or utility serving the site. This influences reliability assumptions and grid-related design guidance.">i</span></span>
+              <select id="discoSelect"></select>
+            </label>
+            <label>
+              <span class="label-help">Customer type <span class="info-tip" tabindex="0" aria-label="Customer type help" data-tip="The user category for the project. It helps frame typical load behaviour and project expectations.">i</span></span>
+              <select id="customerType">
+                <option value="home">Home</option>
+                <option value="sme">SME / shop</option>
+                <option value="clinic">Clinic / school</option>
+                <option value="estate">Estate / community</option>
+                <option value="industrial">Industrial</option>
+              </select>
+            </label>
+            <label>
+              <span class="label-help">Tariff band <span class="info-tip" tabindex="0" aria-label="Tariff band help" data-tip="The grid tariff class used to estimate monthly bill, solar savings and payback. Replace with actual bills for final proposals.">i</span></span>
+              <select id="tariffBand">
+                <option value="A">Band A / premium service</option>
+                <option value="B">Band B</option>
+                <option value="C">Band C</option>
+                <option value="D">Band D/E</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="impact-panel" id="selectionImpact"></div>
+
+          <div class="slider-stack">
+            <label>
+              <span><span class="label-help">Daily energy demand <span class="info-tip" tabindex="0" aria-label="Daily energy demand help" data-tip="Total electricity the site uses in one day. The load builder can calculate this from appliances, watts, quantity and hours.">i</span></span> <b id="dailyDemandLabel">24 kWh</b></span>
+              <input id="dailyDemand" type="range" min="2" max="800" value="24" step="1">
+            </label>
+            <label>
+              <span><span class="label-help">Peak simultaneous load <span class="info-tip" tabindex="0" aria-label="Peak simultaneous load help" data-tip="The highest load expected to run at the same time. This is the main driver for inverter capacity.">i</span></span> <b id="peakLoadLabel">5.0 kW</b></span>
+              <input id="peakLoad" type="range" min="0.5" max="250" value="5" step="0.5">
+            </label>
+            <label>
+              <span><span class="label-help">Night/backup share <span class="info-tip" tabindex="0" aria-label="Night backup share help" data-tip="The share of daily energy expected at night or during outages. Higher values increase battery size.">i</span></span> <b id="nightShareLabel">45%</b></span>
+              <input id="nightShare" type="range" min="10" max="95" value="45" step="5">
+            </label>
+            <label>
+              <span><span class="label-help">Autonomy target <span class="info-tip" tabindex="0" aria-label="Autonomy target help" data-tip="How long the system should support critical demand without useful grid or generator input.">i</span></span> <b id="autonomyLabel">1.0 day</b></span>
+              <input id="autonomy" type="range" min="0" max="3" value="1" step="0.5">
+            </label>
+          </div>
+
+          <section class="load-builder">
+            <div class="section-title">
+              <div class="title-with-tip">
+                <h3>Load Builder</h3>
+              </div>
+              <button class="ghost-btn" type="button" id="addLoadBtn">Add load</button>
+            </div>
+            <div class="load-header">
+              <span>Appliance / load <span class="info-tip" tabindex="0" aria-label="Appliance load help" data-tip="Name of the appliance, equipment or grouped load, such as freezer, lighting circuit, POS station or water pump.">i</span></span>
+              <span>W <span class="info-tip" tabindex="0" aria-label="Watts help" data-tip="Rated power of one appliance in watts. Use measured values or nameplate ratings where possible.">i</span></span>
+              <span>Qty <span class="info-tip" tabindex="0" aria-label="Quantity help" data-tip="Number of identical appliances or load points included on this row.">i</span></span>
+              <span>Hrs/day <span class="info-tip" tabindex="0" aria-label="Hours per day help" data-tip="Average number of hours the load operates each day.">i</span></span>
+              <span>kWh/day <span class="info-tip" tabindex="0" aria-label="kWh per day help" data-tip="Daily energy for this row: watts multiplied by quantity and hours, divided by 1000.">i</span></span>
+              <span></span>
+            </div>
+            <div class="load-list" id="loadList"></div>
+          </section>
+
+          <section class="component-config">
+            <div class="section-title">
+              <div class="title-with-tip">
+                <h3>Component Database</h3>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label>
+                <span class="label-help">PV module <span class="info-tip" tabindex="0" aria-label="PV module help" data-tip="Solar panel model used for array sizing. Module wattage determines panel quantity and module cost in the BOM.">i</span></span>
+                <select id="moduleSelect"></select>
+              </label>
+              <label>
+                <span class="label-help">Battery <span class="info-tip" tabindex="0" aria-label="Battery help" data-tip="Battery product used for storage sizing. Capacity and allowed depth of discharge affect module quantity and usable energy.">i</span></span>
+                <select id="batterySelect"></select>
+              </label>
+              <label>
+                <span class="label-help">Inverter platform <span class="info-tip" tabindex="0" aria-label="Inverter platform help" data-tip="Inverter class used to serve the peak load. The app rounds up to the number of inverter units required.">i</span></span>
+                <select id="inverterSelect"></select>
+              </label>
+              <label>
+                <span class="label-help">Mounting system <span class="info-tip" tabindex="0" aria-label="Mounting system help" data-tip="Mechanical structure for the modules. Rooftop, ground-mount and carport options have different per-panel costs.">i</span></span>
+                <select id="mountingSelect"></select>
+              </label>
+              <label>
+                <span class="label-help">Protection package <span class="info-tip" tabindex="0" aria-label="Protection package help" data-tip="Electrical safety package covering breakers, isolators, surge protection, earthing, changeover and metering allowances.">i</span></span>
+                <select id="protectionSelect"></select>
+              </label>
+              <label>
+                <span class="label-help">Monitoring package <span class="info-tip" tabindex="0" aria-label="Monitoring package help" data-tip="Monitoring and metering option for tracking generation, consumption, system faults and client reporting.">i</span></span>
+                <select id="monitoringSelect"></select>
+              </label>
+            </div>
+            <div class="warning-list" id="componentWarnings"></div>
+          </section>
+
+          <section class="advanced-section">
+            <div class="section-title">
+              <div class="title-with-tip">
+                <h3>Engineering Assumptions</h3>
+              </div>
+            </div>
+            <div class="advanced-grid">
+              <label>
+                <span class="label-help">Performance ratio <span class="info-tip" tabindex="0" aria-label="Performance ratio help" data-tip="Expected real-world PV efficiency after temperature, wiring, dust, inverter and mismatch losses. Lower values increase PV size.">i</span></span>
+                <input id="performanceRatio" type="number" min="0.6" max="0.9" value="0.76" step="0.01">
+              </label>
+              <label>
+                <span class="label-help">Battery depth of discharge <span class="info-tip" tabindex="0" aria-label="Battery depth of discharge help" data-tip="Maximum fraction of nominal battery capacity that should be used. Lower values protect battery life but increase battery quantity.">i</span></span>
+                <input id="dod" type="number" min="0.5" max="0.95" value="0.80" step="0.01">
+              </label>
+              <label>
+                <span class="label-help">Install margin <span class="info-tip" tabindex="0" aria-label="Install margin help" data-tip="Allowance for engineering, labour, installation materials, commissioning and handover. It is added into the BOM.">i</span></span>
+                <input id="installMargin" type="number" min="0.05" max="0.45" value="0.18" step="0.01">
+              </label>
+              <label>
+                <span class="label-help">Contingency <span class="info-tip" tabindex="0" aria-label="Contingency help" data-tip="Allowance for logistics, price changes, roof remediation, minor civil works and site-specific unknowns.">i</span></span>
+                <input id="contingency" type="number" min="0" max="0.25" value="0.08" step="0.01">
+              </label>
+            </div>
+          </section>
+        </form>
+
+        <section class="results">
+          <div class="hero-card">
+            <div>
+              <p class="eyebrow" id="scenarioLabel">Hybrid scenario</p>
+              <h2 id="headlineSize">6.8 kWp solar + 25 kWh battery</h2>
+              <p id="headlineCopy">Balanced for unreliable grid supply with enough storage for evening and outage coverage.</p>
+            </div>
+            <div class="sun-score">
+              <span id="sunScore">5.2</span>
+              <small>kWh/m²/day</small>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric">
+              <span>PV array <span class="info-tip" tabindex="0" aria-label="PV array result help" data-tip="Recommended total solar array capacity based on demand, location irradiation, selected module and performance ratio.">i</span></span>
+              <strong id="pvSize">6.8 kWp</strong>
+              <small id="panelCount">13 panels at 550 W</small>
+            </article>
+            <article class="metric">
+              <span>Battery <span class="info-tip" tabindex="0" aria-label="Battery result help" data-tip="Recommended nominal battery capacity based on night or backup share, autonomy target and depth of discharge.">i</span></span>
+              <strong id="batterySize">25 kWh</strong>
+              <small id="batteryUsable">20 kWh usable</small>
+            </article>
+            <article class="metric">
+              <span>Inverter <span class="info-tip" tabindex="0" aria-label="Inverter result help" data-tip="Recommended inverter platform count based on peak simultaneous load, power factor and scenario surge margin.">i</span></span>
+              <strong id="inverterSize">6 kVA</strong>
+              <small id="surgeText">Sized for surge margin</small>
+            </article>
+            <article class="metric">
+              <span>Budget range <span class="info-tip" tabindex="0" aria-label="Budget range result help" data-tip="Estimated project budget range from the current BOM total. Edit BOM quantities or prices to refine it.">i</span></span>
+              <strong id="budgetRange">₦9.8m - ₦12.4m</strong>
+              <small>Hardware, BOS, install margin</small>
+            </article>
+          </div>
+
+          <div class="panel insight-panel">
+            <div class="panel-heading">
+              <h2>Design Intelligence</h2>
+              <p id="locationSummary">Lagos, Ikeja Electric, urban service profile.</p>
+            </div>
+            <div class="insights" id="insights"></div>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-heading">
+              <h2>Energy Balance</h2>
+              <p>Daily demand against expected solar generation and backup.</p>
+            </div>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+
+          <div class="panel bom-panel">
+            <div class="panel-heading">
+              <h2>Bill of Materials</h2>
+              <p>Editable professional BOM with line margins, tax, discount, custom items and client totals.</p>
+            </div>
+            <div class="bom-toolbar">
+              <div>
+                <span>Cost subtotal</span>
+                <strong id="bomSubtotal">₦0</strong>
+              </div>
+              <div>
+                <span>Client total</span>
+                <strong id="bomProjectTotal">₦0</strong>
+              </div>
+              <label>
+                Global margin %
+                <input id="globalMargin" type="number" min="0" max="80" value="18" step="1">
+              </label>
+              <label>
+                VAT / tax %
+                <input id="vatRate" type="number" min="0" max="20" value="7.5" step="0.5">
+              </label>
+              <label>
+                Discount
+                <input id="discountAmount" type="number" min="0" value="0" step="10000">
+              </label>
+              <button class="ghost-btn" type="button" id="addBomItemBtn">Add item</button>
+              <button class="ghost-btn" type="button" id="resetBomBtn">Reset BOM</button>
+            </div>
+            <div class="bom-header" aria-hidden="true">
+              <span>Code</span>
+              <span>Category</span>
+              <span>Description</span>
+              <span>Qty</span>
+              <span>Unit</span>
+              <span>Unit cost</span>
+              <span>Margin %</span>
+              <span>Client total</span>
+            </div>
+            <div class="bom-list" id="bomList"></div>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="panel-heading">
+              <h2>Bill & Payback Snapshot</h2>
+              <p>Use as an early feasibility estimate before site survey.</p>
+            </div>
+            <div class="summary-table">
+              <div><span>Monthly grid bill before solar <span class="info-tip" tabindex="0" aria-label="Monthly grid bill help" data-tip="Estimated monthly electricity bill before solar using daily energy demand, tariff band and 30 billing days.">i</span></span><strong id="monthlyBill">₦186,000</strong></div>
+              <div><span>Estimated monthly savings <span class="info-tip" tabindex="0" aria-label="Monthly savings help" data-tip="Estimated bill reduction from the selected scenario. Hybrid, off-grid, microgrid and grid-tied designs use different solar offset assumptions.">i</span></span><strong id="monthlySavings">₦112,000</strong></div>
+              <div><span>Simple payback <span class="info-tip" tabindex="0" aria-label="Simple payback help" data-tip="Current project total divided by estimated yearly savings. It is a quick screening metric, not a full finance model.">i</span></span><strong id="payback">8.2 years</strong></div>
+              <div><span>CO₂ avoided yearly <span class="info-tip" tabindex="0" aria-label="Carbon savings help" data-tip="Approximate annual emissions avoided from solar generation using an estimated grid-emissions factor.">i</span></span><strong id="co2">5.4 tonnes</strong></div>
+            </div>
+          </div>
+
+          <div class="panel access-panel">
+            <div class="panel-heading">
+              <h2>Access Passes</h2>
+              <p>Payment-ready access model for daily, weekly and monthly use.</p>
+            </div>
+            <div class="access-grid">
+              <article class="access-card">
+                <span>Daily</span>
+                <strong>₦3,500</strong>
+                <small>Single-day quoting access, print/export enabled, limited saved projects.</small>
+              </article>
+              <article class="access-card featured">
+                <span>Weekly</span>
+                <strong>₦15,000</strong>
+                <small>Seven-day campaign access with BOM editing and proposal workflow.</small>
+              </article>
+              <article class="access-card">
+                <span>Monthly</span>
+                <strong>₦45,000</strong>
+                <small>Company workflow access with saved pricing, branding and higher project limits.</small>
+              </article>
+            </div>
+            <div class="payment-note">Payment hooks planned for Paystack, Flutterwave and manual bank-transfer activation.</div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
